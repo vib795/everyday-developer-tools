@@ -5,7 +5,11 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.14-slim AS runtime
+# 3.15 needs the refreshed backend/uv.lock in this commit: on the previous lock,
+# uvloop, watchfiles and rpds-py all fell back to sdists that fail to compile here
+# (pyo3-ffi caps at 3.14, and this stage carries no autotools). Reverting the lock
+# without reverting this line breaks `uv sync --no-dev`.
+FROM python:3.15-slim AS runtime
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
